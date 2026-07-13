@@ -1,4 +1,4 @@
-import { initializeApp, cert, getApps } from "firebase-admin/app";
+\import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
 /**
@@ -100,6 +100,26 @@ const coupons = [
 
 async function seed() {
   console.log("🌱 Starting Firestore Seeding...");
+
+  // Delete existing items to avoid pollution (like watches from cloned database)
+  console.log("Cleaning up existing categories, products, and coupons...");
+  const deleteCollection = async (collectionPath: string) => {
+    const snapshot = await db.collection(collectionPath).get();
+    const batch = db.batch();
+    snapshot.docs.forEach((doc) => {
+      batch.delete(doc.ref);
+    });
+    await batch.commit();
+  };
+
+  try {
+    await deleteCollection("categories");
+    await deleteCollection("products");
+    await deleteCollection("coupons");
+    console.log("🧹 Cleanup complete.");
+  } catch (err) {
+    console.warn("⚠️ Cleanup warning (collections may be empty):", err);
+  }
 
   // Write Categories
   console.log("Adding categories...");
